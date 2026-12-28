@@ -16,6 +16,8 @@ Estimation de la probabilité qu'un usager impliqué dans un accident corporel s
   * **Faux Positif ($FP$ — usager non-grave prédit grave) :** **500 €** *(coût administratif d'ouverture de cellule spécialisée et mission d'expertise déclenchée à tort)*.
   * **Vrai Positif ($TP$) et Vrai Négatif ($TN$) :** **0 €** de surcoût d'erreur de décision.
 
+## **Problématique :** Comment un assureur automobile peut-il identifier, dès la déclaration d'un accident corporel, les usagers susceptibles de présenter des blessures graves afin de prioriser leur accompagnement et de minimiser le coût des erreurs de prise en charge ?
+
 ---
 
 ## 2. Structure du dépôt
