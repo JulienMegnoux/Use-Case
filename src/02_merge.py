@@ -35,8 +35,18 @@ def merge_year(year: int) -> pd.DataFrame:
     df = usagers.merge(caract_dep, on="Num_Acc", how="inner")
     print(f"Usagers après jointure Caractéristiques : {len(df)}")
 
-    df = df.merge(lieux_clean, on="Num_Acc", how="left", suffixes=("", "_lieux"))
-    print(f"Usagers après jointure Lieux           : {len(df)}")
+    df = df.merge(
+        lieux_clean,
+        on="Num_Acc",
+        how="left",
+        validate="many_to_one",
+        indicator=True
+    )
+
+    print(df["_merge"].value_counts())
+
+    df = df.drop(columns="_merge")
+    print(f"Usagers après jointure Lieux : {len(df)}")
 
     df = df.merge(vehicules_clean, on=["Num_Acc", "id_vehicule"], how="left", suffixes=("", "_veh"))
     print(f"Usagers après jointure Véhicules       : {len(df)}")
