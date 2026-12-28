@@ -29,7 +29,13 @@ def engineer_features():
     df.loc[(df["age"] < 0) | (df["age"] > 110), "age"] = np.nan
 
     df["heure"] = pd.to_numeric(df["hrmn"].astype(str).str.split(":").str[0], errors="coerce")
-    df["nuit"] = df["heure"].isin([22, 23, 0, 1, 2, 3, 4, 5]).astype(float)
+    df["nuit"] = np.where(
+        df["heure"].isna(),
+        np.nan,
+        df["heure"].isin(
+            [22, 23, 0, 1, 2, 3, 4, 5]
+        ).astype(float)
+    )
 
     df["com"] = df["com"].astype(str).str.strip().str.zfill(5)
     df_dens = build_commune_density()
@@ -47,9 +53,6 @@ def engineer_features():
     for col in cat_cols:
         if col in df.columns:
             df[col] = df[col].astype(str).replace("nan", "Inconnu")
-            freqs = df[col].value_counts(normalize=True)
-            rares = freqs[freqs < 0.01].index
-            df[col] = df[col].where(~df[col].isin(rares), "Autre")
 
     num_features = ["age", "heure", "nuit", "nbv", "vma", "densite_adresses_km2"]
     for col in ["nbv", "vma"]:
