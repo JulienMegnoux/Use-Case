@@ -24,7 +24,9 @@ def compute_cost(y_true, y_prob, threshold):
 
 
 def find_best_threshold(y_true, y_prob):
-    thresholds = np.linspace(0.01, 0.99, 99)
+    thresholds = np.unique(
+        np.r_[0, y_prob, np.nextafter(1.0, 2.0)]
+    )
     costs = [compute_cost(y_true, y_prob, t)[0] for t in thresholds]
     best_idx = int(np.argmin(costs))
     return thresholds[best_idx], costs[best_idx], thresholds, costs
@@ -63,7 +65,7 @@ if __name__ == "__main__":
         ]), num_cols),
         ("cat", Pipeline([
             ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+            ("ohe", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=0.01, sparse_output=False)),
         ]), cat_cols),
     ])
 
@@ -91,9 +93,9 @@ if __name__ == "__main__":
         results_val[name] = {"pipe": pipe, "pr_auc": pr_auc, "threshold": best_t, "cost": best_cost}
         print(
             f"[{name}] Val PR-AUC: {pr_auc:.4f} (x{pr_auc/baseline_pr_auc:.1f} vs hasard) "
-            f"| Seuil optimal: {best_t:.2f} | Coût Val: {best_cost:,.0f} €"
+            f"| Seuil optimal: {best_t:.4f}| Coût Val: {best_cost:,.0f} €"
         )
-        plt.plot(thresholds, costs, label=f"{name} (min={best_cost:,.0f}€ @ {best_t:.2f})")
+        plt.plot(thresholds, costs, label=f"{name} (min={best_cost:,.0f}€ @ {best_t:.4f})")
 
     plt.xlabel("Seuil de décision")
     plt.ylabel("Coût total sur Validation (€)")
@@ -112,7 +114,7 @@ if __name__ == "__main__":
     test_pr_auc = average_precision_score(y_test, prob_test)
     test_cost, tp, fn, fp, tn = compute_cost(y_test, prob_test, best_thresh)
 
-    print(f"\n=== ÉVALUATION FINALE SUR TEST ({best_model_name} @ seuil {best_thresh:.2f}) ===")
+    print(f"\n=== ÉVALUATION FINALE SUR TEST ({best_model_name} @ seuil {best_thresh:.4f}) ===")
     print(f"Test PR-AUC          : {test_pr_auc:.4f} (Baseline hasard : {y_test.mean():.4f})")
     print(f"Coût total Test      : {test_cost:,.0f} €")
     print(f"Cas graves détectés  : {tp} / {tp + fn} ({tp / (tp + fn):.1%})")
